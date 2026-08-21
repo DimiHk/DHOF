@@ -124,6 +124,6 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-geist-sans;
+    @apply font-sans;
   }
 }
