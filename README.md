@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DHOF
 
-## Getting Started
+A day-trading decision-support platform: real-time options flow and futures,
+charts with Greeks-derived levels plotted on them, and a workspace of composable
+widgets fed by **dxFeed** streaming data and **CBOE** options data.
 
-First, run the development server:
+Next.js 16.3.1 (App Router, `cacheComponents`, React Compiler) · React 19 ·
+TypeScript · Tailwind v4 · shadcn `base-nova` on Base UI.
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # vendor credentials are optional; the build works without them
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev           # dev server (Turbopack is the Next 16 default)
+npm run build         # also the real test that cacheComponents is satisfied
+npm run typecheck     # tsc --noEmit
+npm run lint          # eslint . — includes the architecture boundary rules
+npm run format        # prettier --write .
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+There is **no test runner yet**. `npm run build` is the only automated signal,
+and it proves only that `cacheComponents` is satisfied — not that any of the
+options maths is correct. See [ARCHITECTURE.md](ARCHITECTURE.md#testing).
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| | |
+|---|---|
+| `src/market-data/` | The hot plane — streaming quotes, the batched store, the hooks widgets use |
+| `src/features/` | Sealed vertical slices, each with its own model, data access, UI and widgets |
+| `src/widgets/` | `registry.ts`, the one module that composes many features |
+| `src/server/` | HTTP, caching, error responses, vendor integrations |
+| `src/lib/` | The pure plane — options maths, market hours, `Result`, formatters |
+| `src/config/` | Validated env (server-only), public env, cache profiles |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before you write code
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — the three planes, the dependency
+  rules with worked import examples, and what is deliberately out of scope.
+- **[AGENTS.md](AGENTS.md)** — project law. Terse and normative; this is what
+  both humans and coding agents are held to.
+- **`node_modules/next/dist/docs/`** — the version-matched Next docs. Several
+  patterns you remember from Next 14/15 are wrong here. Read these rather than
+  fetching docs from the network.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The dependency rules are enforced by `npm run lint`, not by review — see
+`eslint.config.mjs`.
