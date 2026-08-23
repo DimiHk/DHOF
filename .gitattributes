@@ -1,0 +1,11 @@
+# Normalize line endings to LF in the repository and in the working tree.
+# Without this, Windows checkouts get CRLF while Prettier writes LF, so
+# `format:check` fails on every file and every diff is whole-file noise.
+* text=auto eol=lf
+
+# Lockfiles and binaries are left alone.
+package-lock.json -diff
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary
